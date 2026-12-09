@@ -4,6 +4,18 @@ Aplikasi **Sistem Pemesanan Restoran** berbasis *Command-Line Interface* (CLI / 
 
 ---
 
+## Anggota Kelompok
+
+**Program Studi:** S1 Informatika — 2026
+
+| No | Nama Lengkap | NPM |
+| :-: | :--- | :--- |
+| 1 | Ahmad Farel | `G1A026023` |
+| 2 | Adinda Cahaya Bangsa | `G1A026011` |
+| 3 | Anissa Fadhil | `G1A026085` |
+
+---
+
 ## Fitur Utama
 
 ### 1. Mode Pelanggan Biasa
