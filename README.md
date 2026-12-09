@@ -1,131 +1,90 @@
-# 🍽️ Sistem Pemesanan Makanan Restoran (Java CLI - OOP)
+# Sistem Pemesanan Restoran (OOP — Java CLI)
 
-Aplikasi berbasis **Command Line Interface (CLI)** menggunakan bahasa pemrograman **Java** dengan pendekatan **Object-Oriented Programming (OOP)** untuk mengelola operasional pemesanan makanan restoran. Proyek ini disusun untuk memenuhi **Project Akhir Mata Kuliah Pengantar Pemrograman (Semester 1 — Program Studi Informatika)**.
-
----
-
-## 📋 Daftar Isi
-- [Anggota Kelompok](#-anggota-kelompok)
-- [Fitur Utama](#-fitur-utama--pemenuhan-ketentuan-teknis)
-- [Struktur Direktori](#-struktur-direktori)
-- [Prasyarat & Cara Menjalankan](#-prasyarat--cara-menjalankan)
-- [Dokumentasi & Lampiran](#-dokumentasi--lampiran)
-- [Konsep OOP yang Diterapkan](#-konsep-oop-yang-diterapkan)
+Aplikasi **Sistem Pemesanan Restoran** berbasis *Command-Line Interface* (CLI / Terminal) yang dibangun menggunakan bahasa pemrograman **Java (JDK 21)** dengan penerapan konsep **Object-Oriented Programming (OOP)**. Aplikasi ini mendukung dua peran pengguna di awal program, yaitu **Pelanggan Biasa** dan **Admin Restoran**.
 
 ---
 
-## 👥 Anggota Kelompok
+## Fitur Utama
 
-| No | Nama Mahasiswa | NPM | Peran & Fokus Kontribusi |
-| :--- | :--- | :--- | :--- |
-| 1 | [Nama Anggota 1] | [NPM 1] | Model Class (`MenuItem`, `PesananItem`) & Logika Stok |
-| 2 | [Nama Anggota 2] | [NPM 2] | Operasi CRUD Pesanan & Validasi Input `Scanner` |
-| 3 | [Nama Anggota 3] | [NPM 3] | Algoritma Pencarian, Pengurutan & Laporan Rekapitulasi |
+### 1. Mode Pelanggan Biasa
+- Input identitas **Nama Pelanggan** dan **Nomor Meja**.
+- **Lihat, Filter Kategori, & Cari Menu** (*Linear Search* berdasarkan kategori dan kata kunci nama).
+- **Tambah Pesanan ke Keranjang** lengkap dengan jumlah porsi & catatan khusus (otomatis menggabungkan porsi jika menu & catatan sama).
+- **Kelola Keranjang Pesanan** (lihat rincian, ubah jumlah porsi, hapus item, atau kosongkan keranjang).
+- **Pembayaran & Cetak Struk** otomatis menghitung Subtotal, Diskon Promo (jika aktif), Pajak PPN, Total Bayar, dan Kembalian.
 
----
-
-## ✨ Fitur Utama & Pemenuhan Ketentuan Teknis
-
-- **📦 Manajemen Menu & Stok** — Menampilkan daftar menu serta menambah item menu baru beserta pengelolaan stok otomatis.
-- **🛒 CRUD Pesanan Lengkap**
-  - **Create:** Tambah pesanan (`ORD-XXX`)
-  - **Read:** Tampilkan daftar pesanan aktif
-  - **Update:** Ubah jumlah porsi (dengan penyesuaian stok otomatis)
-  - **Delete:** Hapus pesanan (dengan pergeseran indeks array)
-- **🔍 Algoritma Pencarian (*Linear Search*)** — Pencarian pesanan secara *case-insensitive* berdasarkan kode pesanan atau kata kunci nama menu.
-- **🔃 Algoritma Pengurutan (*Bubble Sort*)** — Mengurutkan daftar pesanan berdasarkan subtotal (termurah → termahal maupun sebaliknya).
-- **🧾 Perhitungan & Rekapitulasi Transaksi**
-  - Kalkulasi otomatis subtotal
-  - Diskon **10%** untuk pembelian ≥ **Rp100.000**
-  - Pajak restoran **10%**
-  - Total tagihan & nominal kembalian
-- **✅ Validasi Input Ketat** — Pencegahan *input mismatch* pada `Scanner` dan pembatasan rentang nilai masukan.
+### 2. Mode Admin Restoran
+- Login dengan password Admin (default: `admin123`, dapat diubah oleh Admin).
+- **CRUD Daftar Menu Lengkap**: lihat seluruh menu, tambah menu baru, edit menu lengkap (nama, kategori, harga, status), ubah cepat status ketersediaan (`Tersedia` / `HABIS`), dan hapus menu.
+- **Pengaturan Restoran**: ubah **Nama Restoran** (otomatis tampil di header & struk), **Tarif Pajak PPN (%)**, **Diskon Promo (%)**, dan **Password Admin**.
+- **Laporan Penjualan & Riwayat Transaksi**: daftar seluruh transaksi yang sudah dibayar, akumulasi total pendapatan, cetak ulang struk berdasarkan ID transaksi, dan reset riwayat.
+- **Mode Kasir Admin**: mengelola keranjang pesanan aktif dan memproses pembayaran langsung dari Panel Admin.
 
 ---
 
-## 📁 Struktur Direktori
+## Konsep OOP yang Diterapkan
+
+| Konsep OOP | Penerapan di Program |
+| :--- | :--- |
+| **Encapsulation** | Atribut pada `MenuItem`, `PesananItem`, dan `SistemPemesananRestoran` bersifat `private` dengan akses melalui *Getter/Setter* ber-validasi. |
+| **Abstraction (Interface)** | `ui.RestoranService` menjadi kontrak penghubung antara logika bisnis (`SistemPemesananRestoran`) dan antarmuka terminal (`RestoranCLI`). |
+| **Polymorphism** | *Constructor Overloading* pada `MenuItem` & `PesananItem`, *Method Overriding* (`toString()`), serta implementasi `interface RestoranService`. |
+| **Association / Composition** | `PesananItem` memiliki objek `MenuItem` (*has-a*), dan `SistemPemesananRestoran` mengelola koleksi `List<MenuItem>`, `List<PesananItem>`, serta `List<TransaksiData>`. |
+
+---
+
+## Struktur Direktori Proyek
 
 ```text
 sistem-pemesanan-restoran-oop/
 ├── src/
-│   ├── MenuItem.java                        # Model entitas menu restoran (enkapsulasi & stok)
-│   ├── PesananItem.java                     # Model entitas item pesanan & kalkulasi subtotal
-│   └── SistemPemesananRestoran.java         # Main class, array manager, CRUD, search, sort & laporan
+│   ├── MenuItem.java                  # Model objek item menu restoran
+│   ├── PesananItem.java               # Model objek item pesanan di keranjang
+│   ├── SistemPemesananRestoran.java   # Logika bisnis utama & entry point (main)
+│   └── ui/
+│       ├── RestoranService.java       # Interface kontrak bisnis <-> UI + DTO record
+│       └── RestoranCLI.java           # Antarmuka interaktif terminal (Pelanggan & Admin)
 ├── docs/
-│   ├── flowchart-sistem.png                 # Diagram alir utama & fitur CRUD/Search/Sort
-│   ├── pseudocode.md                        # Pseudocode algoritma utama
-│   └── hasil-pengujian.pdf                  # Screenshot uji coba & validasi input
+│   ├── flowchart-sistem.png           # Flowchart alur lengkap sistem
+│   ├── pseudocode.md                  # Pseudocode algoritma utama program
+│   └── hasil-pengujian.pdf            # Dokumen hasil pengujian program
 ├── laporan/
-│   └── Laporan_UAS_Restoran_KelompokX.pdf   # Laporan lengkap (Bab I–V + Lampiran)
+│   └── Laporan_UAS_Restoran.pdf       # Laporan proyek UAS OOP
 ├── presentasi/
-│   ├── Slide_Presentasi_Restoran.pptx       # Slide presentasi kelompok
-│   └── demo-aplikasi.mp4                    # Video demonstrasi (durasi 3–5 menit)
-└── README.md                                # Dokumentasi utama repositori (file ini)
+│   ├── Slide_Presentasi_Restoran.pptx # Slide presentasi proyek
+│   └── demo-aplikasi.mp4              # Video demo aplikasi
+├── .gitignore
+└── README.md
 ```
 
 ---
 
-## ⚙️ Prasyarat & Cara Menjalankan
+## Flowchart & Pseudocode
 
-**Prasyarat:**
-- **Java Development Kit (JDK)** versi **8** atau lebih baru
-- Terminal / Command Prompt
+- **Pseudocode lengkap**: lihat [docs/pseudocode.md](docs/pseudocode.md)
+- **Flowchart sistem**:
 
-**Langkah menjalankan:**
-
-1. **Clone repositori:**
-   ```bash
-   git clone [https://github.com/Sepuh23/sistem-pemesanan-restoran-oop.git](https://github.com/Sepuh23/sistem-pemesanan-restoran-oop.git)
-   cd sistem-pemesanan-restoran-oop
-   ```
-
-2. **Kompilasi seluruh file Java:**
-   ```bash
-   javac src/*.java -d out
-   ```
-
-3. **Jalankan aplikasi:**
-   ```bash
-   java -cp out SistemPemesananRestoran
-   ```
-
-4. **Ikuti menu interaktif** yang muncul pada terminal untuk mengelola pesanan.
+![Flowchart Sistem Pemesanan Restoran](docs/flowchart-sistem.png)
 
 ---
 
-## 📚 Dokumentasi & Lampiran
+## Cara Menjalankan Program
 
-| Kategori | File | Deskripsi |
-| :--- | :--- | :--- |
-| 📊 Diagram | [`docs/flowchart-sistem.png`](docs/flowchart-sistem.png) | Diagram alir utama & fitur CRUD/Search/Sort |
-| 📝 Pseudocode | [`docs/pseudocode.md`](docs/pseudocode.md) | Pseudocode algoritma utama |
-| 🧪 Pengujian | [`docs/hasil-pengujian.pdf`](docs/hasil-pengujian.pdf) | Screenshot uji coba & validasi input |
-| 📄 Laporan | [`laporan/Laporan_UAS_Restoran_KelompokX.pdf`](laporan/Laporan_UAS_Restoran_KelompokX.pdf) | Laporan lengkap (Bab I–V + Lampiran) |
-| 🎞️ Presentasi | [`presentasi/Slide_Presentasi_Restoran.pptx`](presentasi/Slide_Presentasi_Restoran.pptx) | Slide presentasi kelompok |
-| 🎥 Demo | [`presentasi/demo-aplikasi.mp4`](presentasi/demo-aplikasi.mp4) | Video demonstrasi (3–5 menit) |
+### Prasyarat
+- **Java Development Kit (JDK) 21** atau lebih baru (`javac` dan `java` tersedia di terminal).
 
----
+### Compile & Run
+Jalankan perintah berikut dari folder root proyek:
 
-## 🧠 Konsep OOP yang Diterapkan
+```bash
+# 1. Compile seluruh file sumber Java ke folder out/
+mkdir -p out
+javac -d out src/*.java src/ui/*.java
 
-| Konsep | Implementasi |
-| :--- | :--- |
-| **Enkapsulasi** | Field `private` + getter/setter pada `MenuItem` dan `PesananItem` |
-| **Abstraksi** | Class model merepresentasikan entitas nyata (menu, item pesanan) |
-| **Modularitas** | Pemisahan tanggung jawab antar class (`MenuItem`, `PesananItem`, `SistemPemesananRestoran`) |
-| **Array Manager** | Penyimpanan data menggunakan array dengan operasi CRUD manual (tanpa `ArrayList`) |
+# 2. Jalankan aplikasi di terminal
+java -cp out SistemPemesananRestoran
+```
 
----
-
-## 📌 Catatan
-
-- Proyek ini dibuat untuk keperluan **akademik** (UAS Semester 1).
-- Silakan gunakan sebagai referensi pembelajaran dengan tetap menjaga integritas akademik.
-- Untuk pertanyaan atau diskusi, silakan buka **Issue** pada repositori ini.
-
----
-
-<p align="center">
-  <i>Dibuat dengan ☕ dan semangat belajar OOP</i><br>
-  <b>Program Studi Informatika — Semester 1</b>
-</p>
+### Akses Default
+- **Pelanggan Biasa**: Pilih menu `1` pada layar awal (tanpa password).
+- **Admin Restoran**: Pilih menu `2` pada layar awal, lalu masukkan password default: `admin123`.
