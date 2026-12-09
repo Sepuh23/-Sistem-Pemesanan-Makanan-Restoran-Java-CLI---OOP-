@@ -3,11 +3,25 @@ package ui;
 import java.util.List;
 
 /**
- * Interface penghubung (Abstraction) antara logika bisnis SistemPemesananRestoran
- * dengan tampilan antarmuka terminal (RestoranCLI) untuk peran Pelanggan & Admin.
+ * ============================================================================
+ * INTERFACE: RestoranService (Package: ui)
+ * ============================================================================
+ * Fungsi Interface:
+ * Menjadi kontrak penghubung antara kelas tampilan terminal (RestoranCLI)
+ * dengan kelas logika bisnis utama (SistemPemesananRestoran).
+ *
+ * Konsep OOP yang Diterapkan:
+ * 1. Abstraction (Abstraksi):
+ *    Interface ini hanya mendefinisikan "apa saja" kemampuan sistem (daftar method)
+ *    tanpa memperlihatkan detail implementasi kodenya kepada kelas UI.
+ * 2. Data Transfer Object (Java Record):
+ *    MenuData, PesananData, dan TransaksiData adalah struktur data ringkas
+ *    yang bersifat tetap (immutable) untuk mengirim data secara aman ke layar UI.
+ * ============================================================================
  */
 public interface RestoranService {
 
+    /** Data ringkas satu item menu untuk ditampilkan pada tabel CLI. */
     record MenuData(
             int id,
             String nama,
@@ -17,6 +31,7 @@ public interface RestoranService {
             boolean tersedia
     ) {}
 
+    /** Data ringkas satu baris item di keranjang pesanan pelanggan. */
     record PesananData(
             int idMenu,
             String namaMenu,
@@ -27,6 +42,7 @@ public interface RestoranService {
             String catatan
     ) {}
 
+    /** Data arsip satu transaksi pembayaran yang sudah selesai untuk laporan Admin. */
     record TransaksiData(
             int idTransaksi,
             String waktu,
@@ -56,7 +72,7 @@ public interface RestoranService {
 
     void ubahPasswordAdmin(String passwordBaru);
 
-    // ==================== MANAJEMEN MENU (ADMIN & UMUM) ====================
+    // ==================== MANAJEMEN MENU (CRUD ADMIN & TAMPILAN) ====================
 
     List<MenuData> ambilDaftarMenu();
 

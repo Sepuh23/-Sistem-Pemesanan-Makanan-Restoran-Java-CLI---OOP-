@@ -13,11 +13,25 @@ import java.util.Scanner;
 import java.util.Set;
 
 /**
- * Antarmuka Terminal / Command-Line Interface (CLI) untuk Sistem Pemesanan Restoran.
- * Menyediakan pemilihan akses di awal: Pelanggan Biasa dan Admin Restoran.
+ * ============================================================================
+ * KELAS UI: RestoranCLI (Package: ui)
+ * ============================================================================
+ * Fungsi Kelas:
+ * Mengatur seluruh interaksi pengguna melalui Terminal (Command-Line Interface),
+ * mulai dari pemilihan peran (Pelanggan Biasa / Admin Restoran), penampilan tabel,
+ * pembacaan input keyboard dengan validasi, hingga pencetakan struk & laporan.
+ *
+ * Konsep OOP & Struktur Program:
+ * - Separation of Concerns (Pemisahan Tanggung Jawab):
+ *   Kelas ini khusus mengurus tampilan & input terminal, sedangkan seluruh
+ *   perhitungan dan penyimpanan data dipanggil lewat interface 'RestoranService'.
+ * - Menggunakan perulangan 'while' untuk menjaga menu tetap berjalan sampai user memilih 0,
+ *   serta percabangan 'switch-case' & 'if-else' untuk mengarahkan pilihan fitur.
+ * ============================================================================
  */
 public final class RestoranCLI {
 
+    // Referensi ke interface layanan restoran (Polymorphism / Dependency Injection)
     private final RestoranService service;
     private final Scanner scanner;
 
@@ -28,6 +42,13 @@ public final class RestoranCLI {
 
     // ==================== LAYAR AWAL: PEMILIHAN PERAN ====================
 
+    /**
+     * Alur Algoritma Utama Aplikasi CLI:
+     * 1. Jalankan perulangan 'while (aplikasiBerjalan)' agar program terus aktif.
+     * 2. Tampilkan menu pemilihan akses (1 = Pelanggan Biasa, 2 = Admin, 0 = Keluar).
+     * 3. Gunakan percabangan 'switch' untuk mengarahkan ke sub-menu sesuai peran.
+     * 4. Jika memilih 0, ubah 'aplikasiBerjalan = false' sehingga perulangan berhenti.
+     */
     public void mulai() {
         boolean aplikasiBerjalan = true;
         while (aplikasiBerjalan) {
@@ -68,6 +89,13 @@ public final class RestoranCLI {
 
     // ==================== MODE 1: PELANGGAN BIASA ====================
 
+    /**
+     * Alur Algoritma Mode Pelanggan Biasa:
+     * 1. Meminta input nama pelanggan dan nomor meja di awal.
+     * 2. Menjalankan perulangan menu pelanggan (1 s.d. 6, atau 0 untuk kembali).
+     * 3. Blok 'try-catch' menangkap pesan error validasi dari logika bisnis
+     *    (misal menu habis atau uang kurang) agar aplikasi tidak berhenti mendadak.
+     */
     private void jalankanModePelanggan() {
         System.out.println("\n--- Masuk sebagai Pelanggan Biasa ---");
         inputDataPelangganAwal();
@@ -116,6 +144,13 @@ public final class RestoranCLI {
 
     // ==================== MODE 2: ADMIN RESTORAN ====================
 
+    /**
+     * Alur Algoritma Login Admin:
+     * 1. Membaca input password dari terminal.
+     * 2. Jika kosong (tekan Enter), batalkan login dan kembali ke menu awal.
+     * 3. Cek kecocokan password melalui service.verifikasiPasswordAdmin(pass).
+     * 4. Jika cocok -> masuk ke Panel Kontrol Admin; jika salah -> tolak akses.
+     */
     private void prosesLoginAdmin() {
         System.out.println("\n--- Login Admin Restoran ---");
         System.out.print("Masukkan Password Admin (default: admin123) [Enter = batal]: ");
@@ -131,6 +166,9 @@ public final class RestoranCLI {
         jalankanModeAdmin();
     }
 
+    /**
+     * Perulangan utama Panel Kontrol Admin untuk mengelola seluruh data restoran.
+     */
     private void jalankanModeAdmin() {
         boolean diMenuAdmin = true;
         while (diMenuAdmin) {
@@ -185,6 +223,9 @@ public final class RestoranCLI {
         System.out.println("+==============================================================+");
     }
 
+    /**
+     * Form input CLI untuk menambahkan menu makanan/minuman baru oleh Admin.
+     */
     private void adminTambahMenuBaru() {
         System.out.println("\n--- Tambah Menu Restoran Baru ---");
         System.out.print("Nama Menu Baru [Enter = batal] : ");
@@ -203,6 +244,15 @@ public final class RestoranCLI {
         System.out.println("[OK] Menu baru \"" + nama + "\" (" + formatRupiah(harga) + ") berhasil ditambahkan!");
     }
 
+    /**
+     * Alur Algoritma Edit Menu Lengkap (Admin):
+     * 1. Tampilkan daftar menu lalu minta ID menu yang akan diubah.
+     * 2. Cari data menu saat ini dengan cariMenuDataById(id).
+     * 3. Untuk setiap atribut (Nama, Kategori, Harga, Status):
+     *    Jika Admin langsung menekan Enter (kosong), pertahankan nilai lama;
+     *    jika Admin mengetik nilai baru, gunakan nilai baru tersebut.
+     * 4. Simpan perubahan lewat service.editMenu(...).
+     */
     private void adminEditMenuLengkap() {
         cetakTabelMenu(service.ambilDaftarMenu(), "PILIH MENU UNTUK DIEDIT");
         int id = bacaInt("Masukkan ID Menu yang ingin diedit (0 untuk batal): ");
@@ -218,11 +268,21 @@ public final class RestoranCLI {
         System.out.println("\n--- Edit Menu ID #" + lama.id() + " (Tekan Enter jika tidak ingin mengubah kolom) ---");
         System.out.print("Nama Menu [" + lama.nama() + "] : ");
         String inputNama = scanner.nextLine().trim();
-        String namaBaru = inputNama.isEmpty() ? lama.nama() : inputNama;
+        String namaBaru;
+        if (inputNama.isEmpty()) {
+            namaBaru = lama.nama();
+        } else {
+            namaBaru = inputNama;
+        }
 
         System.out.print("Kategori  [" + lama.kategori() + "] : ");
         String inputKat = scanner.nextLine().trim();
-        String kategoriBaru = inputKat.isEmpty() ? lama.kategori() : inputKat;
+        String kategoriBaru;
+        if (inputKat.isEmpty()) {
+            kategoriBaru = lama.kategori();
+        } else {
+            kategoriBaru = inputKat;
+        }
 
         double hargaBaru = bacaDoubleOpsional(
                 "Harga Rp  [" + Math.round(lama.harga()) + "] : ",
@@ -232,9 +292,12 @@ public final class RestoranCLI {
         String labelStatusLama = lama.tersedia() ? "Tersedia (y)" : "Habis (n)";
         System.out.print("Status Tersedia? (y/n) [Saat ini: " + labelStatusLama + "] : ");
         String inputStatus = scanner.nextLine().trim();
-        boolean tersediaBaru = inputStatus.isEmpty()
-                ? lama.tersedia()
-                : "y".equalsIgnoreCase(inputStatus);
+        boolean tersediaBaru;
+        if (inputStatus.isEmpty()) {
+            tersediaBaru = lama.tersedia();
+        } else {
+            tersediaBaru = "y".equalsIgnoreCase(inputStatus);
+        }
 
         service.editMenu(id, namaBaru, kategoriBaru, hargaBaru, tersediaBaru);
         System.out.println("[OK] Menu ID #" + id + " berhasil diperbarui!");
@@ -245,8 +308,8 @@ public final class RestoranCLI {
         int id = bacaInt("Masukkan ID Menu (0 untuk batal): ");
         if (id != 0) {
             boolean kiniTersedia = service.toggleStatusMenu(id);
-            System.out.println("[OK] Status menu ID #" + id + " diubah menjadi: "
-                    + (kiniTersedia ? "Tersedia" : "HABIS"));
+            String teksStatus = kiniTersedia ? "Tersedia" : "HABIS";
+            System.out.println("[OK] Status menu ID #" + id + " diubah menjadi: " + teksStatus);
         }
     }
 
@@ -270,6 +333,9 @@ public final class RestoranCLI {
         }
     }
 
+    /**
+     * Sub-menu pengaturan sistem restoran oleh Admin (Nama Restoran, Pajak, Diskon, Password).
+     */
     private void adminPengaturanRestoran() {
         boolean diPengaturan = true;
         while (diPengaturan) {
@@ -314,6 +380,12 @@ public final class RestoranCLI {
         }
     }
 
+    /**
+     * Alur Algoritma Laporan Penjualan & Pencarian Struk Transaksi (Admin):
+     * 1. Menampilkan tabel seluruh riwayat transaksi beserta akumulasi total pendapatan.
+     * 2. Jika Admin memilih cetak ulang struk, gunakan algoritma Linear Search pada list 'riwayat'
+     *    untuk mencari transaksi yang idTransaksi()-nya sama dengan input Admin.
+     */
     private void adminLaporanTransaksi() {
         List<TransaksiData> riwayat = service.ambilRiwayatTransaksi();
         System.out.println("\n+----+---------------------+------------------------+------+-------+----------------+");
@@ -349,6 +421,7 @@ public final class RestoranCLI {
         int aksi = bacaInt("Pilih aksi (0-2): ");
         if (aksi == 1) {
             int idCari = bacaInt("Masukkan ID Transaksi: ");
+            // Algoritma Linear Search mencari objek TransaksiData berdasarkan ID
             TransaksiData ditemukan = null;
             for (TransaksiData t : riwayat) {
                 if (t.idTransaksi() == idCari) {
@@ -395,7 +468,7 @@ public final class RestoranCLI {
         }
     }
 
-    // ==================== FITUR BERSAMA (MENU, KERANJANG, PEMBAYARAN) ====================
+    // ==================== FITUR PEMESANAN & PENCARIAN MENU ====================
 
     private void inputDataPelangganAwal() {
         System.out.print("Nama Pelanggan [Enter = " + service.getNamaPelanggan() + "] : ");
@@ -409,6 +482,15 @@ public final class RestoranCLI {
         service.setNomorMeja(meja);
     }
 
+    /**
+     * ALGORITMA PENCARIAN & FILTER MENU (Linear Search dengan Filter Kategori & Substring):
+     * 1. Tampilkan seluruh daftar menu terlebih dahulu.
+     * 2. Jika user memilih filter ('y'), minta input nama kategori dan kata kunci nama menu.
+     * 3. Telusuri seluruh elemen di 'semuaMenu' satu per satu (Linear Search):
+     *    - Cek apakah kategori cocok (atau user memilih "Semua").
+     *    - Cek apakah nama menu mengandung kata kunci pencarian (contains, case-insensitive).
+     * 4. Jika kedua syarat terpenuhi, masukkan item ke 'hasilFilter' lalu tampilkan ke tabel.
+     */
     private void menuLihatDaftarMenu() {
         List<MenuData> semuaMenu = service.ambilDaftarMenu();
         cetakTabelMenu(semuaMenu, "DAFTAR MENU - " + service.getNamaRestoran().toUpperCase(Locale.ROOT));
@@ -419,6 +501,7 @@ public final class RestoranCLI {
             return;
         }
 
+        // Mengumpulkan daftar kategori unik menggunakan LinkedHashSet
         Set<String> kategoriSet = new LinkedHashSet<>();
         for (MenuData m : semuaMenu) {
             kategoriSet.add(m.kategori());
@@ -430,6 +513,7 @@ public final class RestoranCLI {
         System.out.print("Kata kunci nama menu [Enter = Semua]: ");
         String keyword = scanner.nextLine().trim().toLowerCase(Locale.ROOT);
 
+        // Perulangan Linear Search untuk menyaring menu yang sesuai kategori & kata kunci
         List<MenuData> hasilFilter = new ArrayList<>();
         for (MenuData m : semuaMenu) {
             boolean cocokKat = kat.isEmpty() || "Semua".equalsIgnoreCase(kat)
@@ -466,6 +550,11 @@ public final class RestoranCLI {
         System.out.println("+----+--------------------------+------------+--------------+------------+");
     }
 
+    /**
+     * Alur Algoritma Input Pemesanan Berulang:
+     * Menggunakan perulangan 'while (true)' sehingga pelanggan dapat memesan beberapa
+     * menu sekaligus sampai memilih 0 atau menjawab 'n' pada pertanyaan tambah menu lain.
+     */
     private void menuTambahPesanan() {
         cetakTabelMenu(service.ambilDaftarMenu(), "PILIH MENU UNTUK DIPESAN");
         while (true) {
@@ -584,6 +673,14 @@ public final class RestoranCLI {
         System.out.println("[OK] Data pelanggan diperbarui.");
     }
 
+    /**
+     * Alur Algoritma Proses Pembayaran di CLI:
+     * 1. Tampilkan isi keranjang beserta rincian tagihan.
+     * 2. Jika keranjang kosong, batalkan proses.
+     * 3. Baca nominal uang tunai (mendukung tekan Enter untuk otomatis Uang Pas, atau 0 untuk batal).
+     * 4. Panggil service.buatStrukPembayaran(uangBayar) untuk validasi, cetak struk, & simpan laporan.
+     * 5. Kosongkan keranjang setelah transaksi berhasil.
+     */
     private void menuPembayaran(boolean tanyaPelangganBerikutnya) {
         cetakKeranjangPesanan();
         if (service.ambilDaftarPesanan().isEmpty()) {
@@ -615,16 +712,21 @@ public final class RestoranCLI {
         }
     }
 
-    // ==================== UTILITAS INPUT & FORMAT ====================
+    // ==================== UTILITAS VALIDASI INPUT & FORMAT TEKS ====================
 
     private int hitungTotalPorsiKeranjang() {
         int total = 0;
         for (PesananData p : service.ambilDaftarPesanan()) {
-            total += p.jumlah();
+            total = total + p.jumlah();
         }
         return total;
     }
 
+    /**
+     * Alur Algoritma Validasi Input Angka Bulat:
+     * Menggunakan perulangan 'while (true)' dan blok 'try-catch (NumberFormatException)'
+     * agar jika pengguna mengetik huruf/simbol, program tidak error melainkan meminta input ulang.
+     */
     private int bacaInt(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -660,6 +762,7 @@ public final class RestoranCLI {
     private double bacaDouble(String prompt) {
         while (true) {
             System.out.print(prompt);
+            // Menghapus titik/koma ribuan agar input seperti "50.000" tetap terbaca sebagai 50000
             String input = scanner.nextLine().trim().replace(".", "").replace(",", "");
             try {
                 return Double.parseDouble(input);
